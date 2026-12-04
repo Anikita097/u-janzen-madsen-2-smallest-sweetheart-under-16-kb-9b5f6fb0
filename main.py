@@ -206,6 +206,15 @@ def main():
         with open(dest, "w", encoding="utf-8") as f:
             f.write(json.dumps(out, ensure_ascii=False) + "\n")
         os.chmod(dest, 0o644)
+        # Round-trip check: the file the grader reads must parse back to
+        # exactly the answer we built, and still pass every rule.
+        with open(dest, encoding="utf-8") as f:
+            back = json.load(f)
+        assert back == out, "output file differs from the built answer"
+        users, last_comp = split_history(data.get("history", []))
+        assert not check(back["reply"], back["remember"], data["name"],
+                         data["mood"], users, last_comp, data["message"]), \
+            "written answer breaks a rule"
         print(fn, "->", dest)
 
 
